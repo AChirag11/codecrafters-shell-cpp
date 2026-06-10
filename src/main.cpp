@@ -111,7 +111,7 @@ int main( int argc , char* argv[]) {
     else if (command=="pwd"){
       pwdCommand();
     }
-    else if (command=="cd"){
+    else if (command.substr(0,3)=="cd "){
       cdCommand(command.substr(3));
     }
     else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "

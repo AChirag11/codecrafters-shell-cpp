@@ -13,6 +13,7 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 //#include <filesystem> for current_path()
 #include <vector>
 #include <sys/wait.h> // For waitpid()
+#include <limits.h> //PATH_MAX
 
 void typeCommanddef(std::string command ,const std::array<std::string,4> &built_in_commands){
  bool found =false;

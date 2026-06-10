@@ -3,7 +3,6 @@
 
 int main() {
   // Flush after every std::cout / std:cerr
-  std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
   // unitbuff ==> by default std cout is buffered , this means cpp saves up text in temp(buffer) and prints when full or program ends 
   // When you add this line 6 it turns off the dealy every character or string u send to std::cout is written immediately to terminal
@@ -14,5 +13,5 @@ int main() {
   //Read input
   std::string command;// Declare string "command"
   std::getline(std::cin,command);// Wait for user to enter a command and stores in command string.
-  std::cout <<input<<": command not found"<< std::endl;
+  std::cout << input <<": command not found"<< std::endl;
 }

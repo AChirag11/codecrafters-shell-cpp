@@ -18,11 +18,18 @@ int main() {
     if (command=="exit"){
      break; // Exit
     }
-
     else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "
       //Echo Command 
       std::cout << command.substr(5) << std::endl;
       // output ->  after 5th string char "echo "(......)
+    }
+    else if (command.substr(0, 5) == "type "){//type gives description
+      std::string parameters = command.substr(5);
+      if (parameters == "echo" || parameters == "exit" || parameters == "type"){
+        std::cout << parameters <<" is a shell builtin" << std::endl;
+      }else {
+       std::cout << parameters<< ": not found "<<std::endl;
+      }
     }
      else{
       std::cout << command <<": command not found"<< std::endl;

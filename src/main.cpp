@@ -17,12 +17,15 @@ int main() {
 
     if (command=="exit"){
      break; // Exit
-   }
-    else if (command.substr(0, 5) =="echo"){
+    }
+
+    else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "
       //Echo Command 
       std::cout << command.substr(5) << std::endl;
       // output ->  after 5th string char "echo "(......)
     }
-    else{std::cout << command <<": command not found"<< std::endl;} 
-    }
+     else{
+      std::cout << command <<": command not found"<< std::endl;
+    } 
   }
+}

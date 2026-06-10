@@ -16,30 +16,34 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 #include <limits.h> //PATH_MAX
 #include <cstdlib> //getenv("HOME")
 
-void typeCommanddef(std::string command ,  std::array<std::string,5> built_in_commands ={"exit","echo","type","pwd","cd"}){
- bool found =false;
- int size = built_in_commands.size();
- for (int i=0;i< size ;i++){
-   if(built_in_commands[i]==command.substr(5)){
-    found=true;//Found the command
-    std::cout<< command.substr(5) << " is a shell builtin" <<std::endl;
-    break;
-   }
- }
- //When searching in builtin functions not present ,then 
- if (found == false){
-  std::string path=getenv("PATH");
-  std::istringstream ss(path);// path "/usr/local/bin" combine std::istringstream with std::getline to split the string by a specific delimiter character.
-  std::string directory;//PATH
-  while (getline(ss,directory,':')){
-    std::string path_complete =directory + "/"+ command.substr(5);
-    if (!access(path_complete.c_str(),X_OK)){
-      std::cout << command.substr(5) <<" is "<< path_complete <<std::endl;
-      return;
+std::array<std::string,5> built_in_commands = {
+    "exit","echo","type","pwd","cd"
+};
+void typeCommanddef(
+    const std::string& command,
+    const std::array<std::string, 5>& built_in_commands)
+{
+    std::string name = command.substr(5); // "type xyz"
+    for (const auto& cmd : built_in_commands) {
+        if (cmd == name) {
+            std::cout << name << " is a shell builtin" << std::endl;
+            return;
+        }
     }
-  }
-    std::cout<< command.substr(5) <<": not found"<< std::endl;
- }
+    std::string path = getenv("PATH");
+    std::istringstream ss(path);
+    std::string directory;
+
+    while (getline(ss, directory, PATH_LIST_SEPARATOR)) {
+        std::string full = directory + "/" + name;
+
+        if (access(full.c_str(), X_OK) == 0) {
+            std::cout << name << " is " << full << std::endl;
+            return;
+        }
+    }
+
+    std::cout << name << ": not found" << std::endl;
 }
 
 void executeExternal(const std::vector<std::string> &args) {
@@ -122,8 +126,9 @@ int main( int argc , char* argv[]) {
       // output ->  after 5th string char "echo "(......)
     }
     else if (command.rfind("type ",0) == 0){//type gives description
-      typeCommanddef(command, built_in_commands);
-    }
+      std::string name= command.substr(5);
+    typeCommanddef(name,built_in_commands);
+  }
     else {
       std::istringstream iss(command);
     std::vector<std::string> args;

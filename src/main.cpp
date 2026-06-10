@@ -15,15 +15,13 @@ int main() {
   std::string command;// Declare string "command"
   std::getline(std::cin,command);// Wait for user to enter command and stores in "command" string.
 
-  //Exit
     if (command=="exit"){
      break; // Exit
    }
-    else if (command.substr(0,5) =="echo"){
+    else if (command.substr(0, 5) =="echo"){
       //Echo Command 
-      std::cout <<  
-      command.substr(5) // output ->  after 5th string char "echo "(......)
-      << std::endl;
+      std::cout << command.substr(5) << std::endl;
+      // output ->  after 5th string char "echo "(......)
     }
     else{std::cout << command <<": command not found"<< std::endl;} 
 

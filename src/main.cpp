@@ -25,11 +25,7 @@ int main() {
       command.substr(5) // output ->  after 5th string char "echo "(......)
       << std::endl;
     }
-    else{
-       std::cout << command <<": command not found"<< std::endl;
-  
+    else{ std::cout << command <<": command not found"<< std::endl;} 
     }
   
   }
-
-}

@@ -9,11 +9,12 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 #include <string>
 #include <array> 
 #include <sstream>
-#include <unistd.h> //access & X_OK 
+#include <unistd.h> //access & X_OK
+//#include <filesystem> for current_path()
 #include <vector>
 #include <sys/wait.h> // For waitpid()
 
-void typeCommanddef(std::string command ,const std::array<std::string,3> &built_in_commands){
+void typeCommanddef(std::string command ,const std::array<std::string,4> &built_in_commands){
  bool found =false;
  int size = built_in_commands.size();
  for (int i=0;i< size ;i++){
@@ -63,6 +64,17 @@ void executeExternal(const std::vector<std::string> &args) {
     perror("fork");
   }
 };
+
+void pwdCommand(){
+  char cwd[PATH_MAX];
+  if(getcwd(cwd,sizeof(cwd))!=nullptr){
+    std::cout << cwd <<std::endl;
+  }else{
+    perror("getcwd");
+  }
+  // Better way =>>std::cout<< std::filesystem::current_path() <<std::endl;
+}
+
 int main( int argc , char* argv[]) {
 
   // Flush after every std::cout / std:cerr
@@ -71,7 +83,7 @@ int main( int argc , char* argv[]) {
   // unitbuff ==> by default std cout is buffered ,this means cpp saves up text in temp(buffer) and prints when full or program ends 
   // When you add this line it turns off the dealy every character or string u send to std::cout is written immediately to terminal
 
-  std::array<std::string,3> built_in_commands ={"exit","echo","type"};
+  std::array<std::string,4> built_in_commands ={"exit","echo","type","pwd"};
 
   while (1){
   std::cout << "$ "; //Add $ dollar before 
@@ -82,6 +94,9 @@ int main( int argc , char* argv[]) {
    
     if (command=="exit"){
      break; // Exit
+    }
+    else if (command=="pwd"){
+      pwdCommand();
     }
     else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "
       //Echo Command 

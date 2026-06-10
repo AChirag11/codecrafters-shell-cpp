@@ -27,5 +27,5 @@ int main() {
     }
     else{ std::cout << command <<": command not found"<< std::endl;} 
     }
-  
+  std::cout << command <<": command not found"<< std::endl;
   }

@@ -16,24 +16,28 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 #include <limits.h> //PATH_MAX
 #include <cstdlib> //getenv("HOME")
 
-std::array<std::string,5> built_in_commands = {
-    "exit","echo","type","pwd","cd"
-};
-void typeCommanddef(const std::string& command,const std::array<std::string, 5>& built_in_commands)
-{
-
-    // extract argument safely
+std::array<std::string,5> built_in_commands = {"exit","echo","type","pwd","cd"};
+void typeCommanddef(const std::string& command,const std::array<std::string, 5>& built_in_commands){
     size_t pos = command.find(' ');
     if (pos == std::string::npos) return;
 
     std::string name = command.substr(pos + 1);
+    name.erase(0, name.find_first_not_of(" "));
+
     for (const auto& cmd : built_in_commands) {
         if (cmd == name) {
             std::cout << name << " is a shell builtin" << std::endl;
             return;
         }
     }
-    std::string path = getenv("PATH");
+
+    char* env = getenv("PATH");
+    if (!env) {
+        std::cout << name << ": not found" << std::endl;
+        return;
+    }
+
+    std::string path(env);
     std::istringstream ss(path);
     std::string directory;
 
@@ -48,7 +52,6 @@ void typeCommanddef(const std::string& command,const std::array<std::string, 5>&
 
     std::cout << name << ": not found" << std::endl;
 }
-
 void executeExternal(const std::vector<std::string> &args) {
   pid_t pid = fork();
 
@@ -73,7 +76,6 @@ void executeExternal(const std::vector<std::string> &args) {
     perror("fork");
   }
 };
-
 void pwdCommand(){
   char cwd[PATH_MAX];
   if(getcwd(cwd,sizeof(cwd))!=nullptr){
@@ -83,23 +85,30 @@ void pwdCommand(){
   }
   // Better way =>>std::cout<< std::filesystem::current_path() <<std::endl;
 }
-
 void cdCommand(const std::string& path){
-  std::string target=path;
-  char* home= getenv("HOME");
-  if (target.empty()){
-    target=home;
-  }
-  if (home !=nullptr ){
-    if (target =="~"){
-      target=home;
-    }else if (target.rfind("~/",0)==0){
-      target=std::string(home)+target.substr(1);
+    std::string target = path;
+    target.erase(0, target.find_first_not_of(" "));
+    char* home = getenv("HOME");
+
+    if (target.empty()) {
+        if (home == nullptr) {
+        std::cerr << "cd: " << path << ": No such file or directory" << std::endl;
+        return;
+        }
+        target=home;
     }
 
-  }
-  if(chdir(target.c_str())!=0){
-    std::cerr<<"cd: " <<path <<": No such file or directory"<<std::endl;
+    if (home != nullptr) {
+        if (target == "~") {
+            target = home;
+        }
+        else if (target.rfind("~/", 0) == 0) {
+            target = std::string(home) + target.substr(1);
+        }
+    }
+
+    if (chdir(target.c_str()) != 0) {
+        std::cerr << "cd: " << path << ": No such file or directory" << std::endl;
     }
 }
 
@@ -137,8 +146,8 @@ int main( int argc , char* argv[]) {
     }
     else if (command.rfind("type ",0) == 0){//type gives description
       std::string name= command.substr(5);
-    typeCommanddef(name,built_in_commands);
-  }
+      name.erase(0, name.find_first_not_of(" "));
+      typeCommanddef("type " + name, built_in_commands);  }
     else {
       std::istringstream iss(command);
     std::vector<std::string> args;

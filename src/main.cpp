@@ -15,8 +15,11 @@ int main() {
   std::string command;// Declare string "command"
   std::getline(std::cin,command);// Wait for user to enter command and stores in "command" string.
   std::cout << command <<": command not found"<< std::endl;
+  
+  
+  //Exit
   if (command=="exit"){
-    break;
+    exit;
   }
   }
 

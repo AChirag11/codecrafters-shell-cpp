@@ -85,7 +85,7 @@ void cdCommand(const std::string& path){
   if (target.empty()){
     target=home;
   }
-  if (home !=nullptr || target[0] == '~'){
+  if (home !=nullptr ){
     if (target =="~"){
       target=home;
     }else if (target.rfind("~/",0)==0){

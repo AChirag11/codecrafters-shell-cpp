@@ -5,14 +5,15 @@ constexpr char PATH_LIST_SEPARATOR =';';
 constexpr char  PATH_LIST_SEPARATOR =':';
 #endif
 
-
 #include <iostream>
 #include <string>
 #include <array> 
 #include <sstream>
 #include <unistd.h> //access & X_OK 
- 
-void typeCommanddef(std::string command ,const std::array<std::string,10> &built_in_commands){
+#include <vector>
+#include <sys/wait.h> // For waitpid()
+
+void typeCommanddef(std::string command ,const std::array<std::string,3> &built_in_commands){
  bool found =false;
  int size = built_in_commands.size();
  for (int i=0;i< size ;i++){
@@ -37,14 +38,40 @@ void typeCommanddef(std::string command ,const std::array<std::string,10> &built
     std::cout<< command.substr(5) <<": not found"<< std::endl;
  }
 }
-int main() {
+
+void executeExternal(const std::vector<std::string> &args) {
+  pid_t pid = fork();
+
+  if (pid == 0) {
+    // Child process
+    std::vector<char *> argv;
+
+    for (const auto &arg : args) {
+      argv.push_back(const_cast<char *>(arg.c_str()));
+    }
+
+    argv.push_back(nullptr);
+
+    execvp(argv[0], argv.data()); //Execute program
+  //EXECVP only returns on failure 
+  std::cerr << args[0]<<": command not found" <<std::endl;
+  exit(1);
+}
+  else if (pid >0){// Parent process
+    waitpid(pid,nullptr,0);
+  }else{
+    perror("fork");
+  }
+};
+int main( int argc , char* argv[]) {
+
   // Flush after every std::cout / std:cerr
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
   // unitbuff ==> by default std cout is buffered ,this means cpp saves up text in temp(buffer) and prints when full or program ends 
   // When you add this line it turns off the dealy every character or string u send to std::cout is written immediately to terminal
 
-  std::array<std::string,10> built_in_commands ={"exit","echo","type"};
+  std::array<std::string,3> built_in_commands ={"exit","echo","type"};
 
   while (1){
   std::cout << "$ "; //Add $ dollar before 
@@ -64,8 +91,18 @@ int main() {
     else if (command.substr(0, 4) == "type"){//type gives description
       typeCommanddef(command, built_in_commands);
     }
-     else{
-      std::cout << command <<": command not found"<< std::endl;
-    } 
+    else {
+      std::istringstream iss(command);
+    std::vector<std::string> args;
+    std::string token;
+
+    while (iss >> token) {
+        args.push_back(token);
+    }
+
+    if (!args.empty()) {
+        executeExternal(args);
+    }
+    }
   }
 }

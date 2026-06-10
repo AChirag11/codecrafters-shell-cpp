@@ -19,7 +19,13 @@ int main() {
     if (command=="exit"){
      break;
    }
-   
+    if (command.substr(0,5) =="echo"){
+      //Echo Command 
+      std::cout <<  
+      command.substr(5) // output ->  after 5th string char 
+      << std::endl;
+      
+    }
   std::cout << command <<": command not found"<< std::endl;
   
   

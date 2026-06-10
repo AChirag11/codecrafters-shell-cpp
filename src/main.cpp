@@ -10,8 +10,12 @@ int main() {
 
   std::cout << "$ ";
 
-  //Read input
+  while (1){
+  std::cout << "$ ";
+
   std::string command;// Declare string "command"
-  std::getline(std::cin,command);// Wait for user to enter a command and stores in command string.
+  std::getline(std::cin,command);// Wait for user to enter command and stores in "command" string.
   std::cout << command <<": command not found"<< std::endl;
+  }
+
 }

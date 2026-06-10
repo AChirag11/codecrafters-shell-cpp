@@ -14,8 +14,9 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 #include <vector>
 #include <sys/wait.h> // For waitpid()
 #include <limits.h> //PATH_MAX
+#include <cstdlib> //getenv("HOME")
 
-void typeCommanddef(std::string command ,const std::array<std::string,5> &built_in_commands){
+void typeCommanddef(std::string command ,  std::array<std::string,5> built_in_commands ={"exit","echo","type","pwd","cd"}){
  bool found =false;
  int size = built_in_commands.size();
  for (int i=0;i< size ;i++){
@@ -80,7 +81,7 @@ void cdCommand(const std::string& path){
   std::string target=path;
   char* home= getenv("HOME");
 
-  if (home !=nullptr || target.empty() || target =="~"){
+  if (home !=nullptr && target.empty() && target =="~"){
       target=std::string(home)+target.substr(1);
   }
   if(chdir(target.c_str())!=0){
@@ -96,8 +97,6 @@ int main( int argc , char* argv[]) {
   // unitbuff ==> by default std cout is buffered ,this means cpp saves up text in temp(buffer) and prints when full or program ends 
   // When you add this line it turns off the dealy every character or string u send to std::cout is written immediately to terminal
 
-  std::array<std::string,5> built_in_commands ={"exit","echo","type","pwd","cd"};
-
   while (1){
   std::cout << "$ "; //Add $ dollar before 
 
@@ -111,15 +110,18 @@ int main( int argc , char* argv[]) {
     else if (command=="pwd"){
       pwdCommand();
     }
-    else if (command.substr(0,3)=="cd "){
+    else if (command=="cd"){
+      cdCommand("~");
+    }
+    else if (command.rfind("cd ",0)==0){
       cdCommand(command.substr(3));
     }
-    else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "
+    else if (command.rfind("echo ", 0) == 0){ //remember extra space in "echo "
       //Echo Command 
       std::cout << command.substr(5) << std::endl;
       // output ->  after 5th string char "echo "(......)
     }
-    else if (command.substr(0, 4) == "type"){//type gives description
+    else if (command.rfind("type ",0) == 0){//type gives description
       typeCommanddef(command, built_in_commands);
     }
     else {

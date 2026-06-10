@@ -21,7 +21,12 @@ std::array<std::string,5> built_in_commands = {
 };
 void typeCommanddef(const std::string& command,const std::array<std::string, 5>& built_in_commands)
 {
-    std::string name = command.substr(5); // "type xyz"
+
+    // extract argument safely
+    size_t pos = command.find(' ');
+    if (pos == std::string::npos) return;
+
+    std::string name = command.substr(pos + 1);
     for (const auto& cmd : built_in_commands) {
         if (cmd == name) {
             std::cout << name << " is a shell builtin" << std::endl;

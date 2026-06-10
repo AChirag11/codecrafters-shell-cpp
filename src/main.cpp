@@ -9,13 +9,13 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 #include <string>
 #include <array> 
 #include <sstream>
-#include <unistd.h> //access & X_OK
+#include <unistd.h> //access & X_OK , getcwd(),chdir()
 //#include <filesystem> for current_path()
 #include <vector>
 #include <sys/wait.h> // For waitpid()
 #include <limits.h> //PATH_MAX
 
-void typeCommanddef(std::string command ,const std::array<std::string,4> &built_in_commands){
+void typeCommanddef(std::string command ,const std::array<std::string,5> &built_in_commands){
  bool found =false;
  int size = built_in_commands.size();
  for (int i=0;i< size ;i++){
@@ -76,6 +76,18 @@ void pwdCommand(){
   // Better way =>>std::cout<< std::filesystem::current_path() <<std::endl;
 }
 
+void cdCommand(const std::string& path){
+  std::string target=path;
+  char* home= getenv("HOME");
+
+  if (home !=nullptr || target.empty() || target =="~"){
+      target=std::string(home)+target.substr(1);
+  }
+  if(chdir(target.c_str())!=0){
+    std::cerr<<"cd: " <<path <<": No such file or directory"<<std::endl;
+    }
+}
+
 int main( int argc , char* argv[]) {
 
   // Flush after every std::cout / std:cerr
@@ -84,7 +96,7 @@ int main( int argc , char* argv[]) {
   // unitbuff ==> by default std cout is buffered ,this means cpp saves up text in temp(buffer) and prints when full or program ends 
   // When you add this line it turns off the dealy every character or string u send to std::cout is written immediately to terminal
 
-  std::array<std::string,4> built_in_commands ={"exit","echo","type","pwd"};
+  std::array<std::string,5> built_in_commands ={"exit","echo","type","pwd","cd"};
 
   while (1){
   std::cout << "$ "; //Add $ dollar before 
@@ -98,6 +110,9 @@ int main( int argc , char* argv[]) {
     }
     else if (command=="pwd"){
       pwdCommand();
+    }
+    else if (command=="cd"){
+      cdCommand(command.substr(3));
     }
     else if (command.substr(0, 5) == "echo "){ //remember extra space in "echo "
       //Echo Command 

@@ -19,9 +19,7 @@ constexpr char  PATH_LIST_SEPARATOR =':';
 std::array<std::string,5> built_in_commands = {
     "exit","echo","type","pwd","cd"
 };
-void typeCommanddef(
-    const std::string& command,
-    const std::array<std::string, 5>& built_in_commands)
+void typeCommanddef(const std::string& command,const std::array<std::string, 5>& built_in_commands)
 {
     std::string name = command.substr(5); // "type xyz"
     for (const auto& cmd : built_in_commands) {
@@ -84,9 +82,16 @@ void pwdCommand(){
 void cdCommand(const std::string& path){
   std::string target=path;
   char* home= getenv("HOME");
-
-  if (home !=nullptr && target.empty() && target =="~"){
+  if (target.empty()){
+    target=home;
+  }
+  if (home !=nullptr || target[0] == '~'){
+    if (target =="~"){
+      target=home;
+    }else if (target.rfind("~/",0)==0){
       target=std::string(home)+target.substr(1);
+    }
+
   }
   if(chdir(target.c_str())!=0){
     std::cerr<<"cd: " <<path <<": No such file or directory"<<std::endl;
